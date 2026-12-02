@@ -1,5 +1,6 @@
 const app = document.getElementById("app");
 const portal = document.getElementById("portal");
+const WORKFLOW_HOME_URL = "http://127.0.0.1:4173/#/extension/workflow_list";
 
 const projectIconNames = {
   logoFull: "logonewtext",
@@ -1277,6 +1278,10 @@ function registerHandler(meta) {
 
 function navigate(path) {
   const next = normalizePath(path);
+  if (next === "/analytics") {
+    window.location.assign(WORKFLOW_HOME_URL);
+    return;
+  }
   if (!state.tabs.includes(next)) state.tabs.push(next);
   if (next === "/dashboard/robotList") {
     state.pageViews[next] = "智能体中心";
@@ -1446,7 +1451,9 @@ function renderTopbar(page) {
     if (item === "...") return `<span class="breadcrumb-link">...</span>`;
     const label = index === 0 ? `${icon("home", "wj-icon tiny-icon")}<span>${item}</span>` : `<span>${item}</span>`;
     const isCurrent = index === breadcrumbItems.length - 1;
-    return `<span class="${isCurrent ? "breadcrumb-current" : "breadcrumb-link"}">${label}</span>`;
+    return index === 0 && item === "首页"
+      ? `<a class="breadcrumb-link" href="${WORKFLOW_HOME_URL}">${label}</a>`
+      : `<span class="${isCurrent ? "breadcrumb-current" : "breadcrumb-link"}">${label}</span>`;
   }).join(`<span class="breadcrumb-separator">/</span>`);
   return `
     <header class="topbar">
@@ -4920,7 +4927,7 @@ function renderFrontSidebar() {
   return `
     <aside class="front-sidebar">
       <div class="front-brand-row">
-        <button class="front-logo" data-handler="${registerHandler({ type: "frontSwitchView", view: "chat" })}" aria-label="万卷首页">${icon("logoFull", "front-logo-icon", { width: "92px", height: "36px" })}</button>
+        <button class="front-logo" data-handler="${registerHandler({ type: "nav", path: "/analytics" })}" aria-label="万卷首页">${icon("logoFull", "front-logo-icon", { width: "92px", height: "36px" })}</button>
         <div class="front-brand-actions">
           <button class="front-collapse" data-handler="${registerHandler({ type: "frontSwitchView", view: "history" })}" aria-label="搜索">${icon("filterSearch", "front-collapse-icon")}</button>
           <button class="front-collapse" aria-label="收起侧边栏">${icon("collapseList", "front-collapse-icon")}</button>
